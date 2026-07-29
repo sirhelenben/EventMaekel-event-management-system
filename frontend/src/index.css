@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #F7F5F2;
+  color: #16141F;
+}
+
+@keyframes cardIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-card-in {
+  animation: cardIn 0.45s ease-out backwards;
+}
+
+.animate-pulse-dot {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  @apply bg-paper text-ink dark:bg-ink dark:text-paper transition-colors duration-200;
+}
