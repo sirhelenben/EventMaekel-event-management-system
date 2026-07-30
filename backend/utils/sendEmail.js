@@ -1,28 +1,19 @@
-const nodemailer = require('nodemailer');
+const SibApiV3Sdk = require('sib-api-v3-sdk');
 
-// One shared "transporter" — think of it as our connection to Brevo's mail server.
-const transporter = nodemailer.createTransport({
-  host: process.env.BREVO_SMTP_HOST,
-  port: process.env.BREVO_SMTP_PORT,
-  auth: {
-    user: process.env.BREVO_SMTP_LOGIN,
-    pass: process.env.BREVO_SMTP_KEY,
-  },
-});
+const client = SibApiV3Sdk.ApiClient.instance;
+client.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
+const emailApi = new SibApiV3Sdk.TransactionalEmailsApi();
 
-// A small, generic function — any part of the app can call this to send any email,
-// without needing to know how SMTP or Brevo actually works.
 const sendEmail = async ({ to, subject, html }) => {
   try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to,
+    await emailApi.sendTransacEmail({
+      sender: { email: process.env.EMAIL_FROM_ADDRESS, name: 'EventHub' },
+      to: [{ email: to }],
       subject,
-      html,
+      htmlContent: html,
     });
     console.log(`Email sent to ${to}`);
   } catch (error) {
-    // Deliberately NOT throwing — a failed email shouldn't crash registration.
     console.error('Failed to send email:', error.message);
   }
 };
