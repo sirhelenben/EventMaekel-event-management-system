@@ -46,6 +46,7 @@ const initializePayment = async (req, res) => {
     );
 
     await Payment.create({
+      paymentType: 'Booking',
       booking: booking._id,
       amount: booking.totalPrice,
       method: 'Online',
@@ -84,8 +85,6 @@ const verifyPayment = async (req, res) => {
 
       await Booking.findByIdAndUpdate(payment.booking, { status: 'Confirmed' });
 
-      // Send the ticket email — QR code generated fresh from the booking's own
-      // unique reference, embedded directly in the email as a base64 image.
       const booking = await Booking.findById(payment.booking)
         .populate('event', 'name venue date time')
         .populate('customer', 'email fullName');
@@ -133,6 +132,7 @@ const getAllPayments = async (req, res) => {
           { path: 'event', select: 'name' },
         ],
       })
+      .populate('event', 'name') // for Feature-type payments, which reference event directly
       .sort({ createdAt: -1 });
     res.json(payments);
   } catch (error) {

@@ -46,8 +46,14 @@ function ManagePayments() {
           </div>
           {payments.map((payment) => (
             <div key={payment._id} className="grid grid-cols-6 px-4 py-3 border-b border-gray-50 dark:border-gray-800 items-center text-sm">
-              <span className="text-ink dark:text-paper">{payment.booking?.event?.name || '—'}</span>
-              <span className="text-ink-70 dark:text-gray-400">{payment.booking?.customer?.fullName || '—'}</span>
+              <span className="text-ink dark:text-paper">
+                {payment.paymentType === 'Feature'
+                  ? `${payment.event?.name || '—'} (Featured)`
+                  : payment.booking?.event?.name || '—'}
+              </span>
+              <span className="text-ink-70 dark:text-gray-400">
+                {payment.paymentType === 'Feature' ? '—' : payment.booking?.customer?.fullName || '—'}
+              </span>
               <span className="text-ink-70 dark:text-gray-400">{payment.amount} ETB</span>
               <span className="text-amber font-medium">{payment.platformFee || 0} ETB</span>
               <span className="text-ink-70 dark:text-gray-400">{payment.organizerAmount || 0} ETB</span>

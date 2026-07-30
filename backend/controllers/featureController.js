@@ -1,5 +1,6 @@
 const axios = require('axios');
 const Event = require('../models/Event');
+const Payment = require('../models/Payment');
 
 const CHAPA_BASE_URL = 'https://api.chapa.co/v1';
 const chapaHeaders = {
@@ -7,10 +8,9 @@ const chapaHeaders = {
   'Content-Type': 'application/json',
 };
 
-const FEATURE_PRICE = 300; // flat fee, ETB, for 7 days of featured placement
+const FEATURE_PRICE = 300;
 const FEATURE_DAYS = 7;
 
-// @route POST /api/events/:id/feature/initialize   (owner only)
 const initializeFeaturePayment = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
@@ -20,12 +20,10 @@ const initializeFeaturePayment = async (req, res) => {
     if (!isOwner && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'You can only feature your own events' });
     }
-   if (event.approvalStatus === 'Rejected') {
-  return res.status(400).json({ message: 'Rejected events cannot be featured' });
-}
+    if (event.approvalStatus === 'Rejected') {
+      return res.status(400).json({ message: 'Rejected events cannot be featured' });
+    }
 
-    // Prefixed differently from booking tx_refs ("TX-") so the frontend callback
-    // page can tell the two kinds of payment apart when Chapa redirects back.
     const txRef = `FEAT-${event._id}-${Date.now()}`;
 
     const chapaResponse = await axios.post(
@@ -41,11 +39,22 @@ const initializeFeaturePayment = async (req, res) => {
         return_url: `${process.env.CLIENT_URL}/payment/callback`,
         customization: {
           title: 'Feature Event',
-          description: `Feature ${event.name}for ${FEATURE_DAYS} days`,
+          description: `Feature ${event.name} for ${FEATURE_DAYS} days`,
         },
       },
       { headers: chapaHeaders }
     );
+
+    // Create the Payment record NOW, before the organizer even pays — same pattern
+    // as booking payments — so verify has something to update once Chapa confirms.
+    await Payment.create({
+      paymentType: 'Feature',
+      event: event._id,
+      amount: FEATURE_PRICE,
+      method: 'Online',
+      status: 'Pending',
+      txRef,
+    });
 
     res.json({ checkoutUrl: chapaResponse.data.data.checkout_url, txRef });
   } catch (error) {
@@ -54,7 +63,6 @@ const initializeFeaturePayment = async (req, res) => {
   }
 };
 
-// @route GET /api/events/feature/verify/:txRef   (owner)
 const verifyFeaturePayment = async (req, res) => {
   try {
     const { txRef } = req.params;
@@ -64,19 +72,31 @@ const verifyFeaturePayment = async (req, res) => {
     });
     const { status } = chapaResponse.data.data;
 
-    // Pull the event ID back out of our own tx_ref format: "FEAT-<eventId>-<timestamp>"
+    const payment = await Payment.findOne({ txRef });
+    if (!payment) return res.status(404).json({ message: 'Payment record not found' });
+
     const eventId = txRef.split('-')[1];
 
     if (status === 'success') {
+      // The organizer is paying the platform directly — the FULL amount is
+      // platform revenue, not split with anyone.
+      payment.status = 'Paid';
+      payment.platformFee = payment.amount;
+      payment.organizerAmount = 0;
+      await payment.save();
+
       const featuredUntil = new Date();
       featuredUntil.setDate(featuredUntil.getDate() + FEATURE_DAYS);
-
       await Event.findByIdAndUpdate(eventId, { isFeatured: true, featuredUntil });
+
       return res.json({ status: 'success', message: 'Event is now featured' });
     }
     if (status === 'pending') {
       return res.json({ status: 'pending', message: 'Payment still processing' });
     }
+
+    payment.status = 'Cancelled';
+    await payment.save();
     res.json({ status: 'failed', message: 'Payment was not successful' });
   } catch (error) {
     const chapaError = error.response?.data || error.message;
