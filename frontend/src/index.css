@@ -4,8 +4,7 @@
 
 body {
   font-family: 'Inter', sans-serif;
-  background-color: #F7F5F2;
-  color: #16141F;
+  @apply bg-paper text-ink dark:bg-ink dark:text-paper transition-colors duration-200;
 }
 
 @keyframes cardIn {
@@ -25,7 +24,27 @@ body {
 .animate-pulse-dot {
   animation: pulse 1.4s ease-in-out infinite;
 }
-body {
-  font-family: 'Inter', sans-serif;
-  @apply bg-paper text-ink dark:bg-ink dark:text-paper transition-colors duration-200;
+
+/* Date/time picker icons: explicitly force them visible in light mode,
+   and invert to white in dark mode so they're never invisible against
+   either background. */
+input[type="date"],
+input[type="time"] {
+  color-scheme: light;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.dark input[type="date"],
+.dark input[type="time"] {
+  color-scheme: dark;
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }
