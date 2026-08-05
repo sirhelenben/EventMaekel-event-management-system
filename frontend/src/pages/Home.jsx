@@ -42,28 +42,29 @@ function Home() {
     setDisplayedEvents(result.events);
     return result;
   };
-  const handleManualFilter = async (filters) => {
-  try {
-    const data = await getEvents(filters);
-    setDisplayedEvents(data);
-  } catch (err) {
-    setError(t('home.loadError'));
-  }
-};
 
+  const handleManualFilter = async (filters) => {
+    try {
+      const data = await getEvents(filters);
+      setDisplayedEvents(data);
+    } catch (err) {
+      setError(t('home.loadError'));
+    }
+  };
 
   return (
     <div className="min-h-screen bg-paper dark:bg-ink px-4 sm:px-6 py-6 sm:py-10">
-      <div className="flex flex-col sm:flex-row sm:items-start gap-6 mb-2">
-        <HeroExplainer />
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-1">{t('home.heroLine1')}</h1>
-            <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper">{t('home.heroLine2')}</h1>
-          </div>
-          <FloatingAISearch key={searchParams.toString()} onResults={handleSmartSearch} defaultOpen={shouldOpenSearch} />
+      <HeroExplainer />
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-1">{t('home.heroLine1')}</h1>
+          <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper">{t('home.heroLine2')}</h1>
         </div>
+        <EventFilters onFilter={handleManualFilter} />
       </div>
+
+      <FloatingAISearch key={searchParams.toString()} onResults={handleSmartSearch} defaultOpen={shouldOpenSearch} />
 
       {loading && <p className="text-ink-70 dark:text-gray-400 text-base">{t('home.loadingEvents')}</p>}
       {error && <p className="text-red-500 text-base">{error}</p>}
