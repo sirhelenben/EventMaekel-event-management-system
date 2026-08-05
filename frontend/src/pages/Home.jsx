@@ -56,12 +56,13 @@ function Home() {
     <div className="min-h-screen bg-paper dark:bg-ink px-4 sm:px-6 py-6 sm:py-10">
       <div className="flex flex-col sm:flex-row sm:items-start gap-6 mb-2">
         <HeroExplainer />
-        <div className="flex-1">
-          <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-1">{t('home.heroLine1')}</h1>
-          <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-4">{t('home.heroLine2')}</h1>
-          <EventFilters onFilter={handleManualFilter} />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-1">{t('home.heroLine1')}</h1>
+            <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper">{t('home.heroLine2')}</h1>
+          </div>
+          <FloatingAISearch key={searchParams.toString()} onResults={handleSmartSearch} defaultOpen={shouldOpenSearch} />
         </div>
-        <FloatingAISearch key={searchParams.toString()} onResults={handleSmartSearch} defaultOpen={shouldOpenSearch} />
       </div>
 
       {loading && <p className="text-ink-70 dark:text-gray-400 text-base">{t('home.loadingEvents')}</p>}

@@ -72,8 +72,8 @@ function EventFilters({ onFilter }) {
   const hasActiveFilters = category || dateRange || location;
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 mb-6">
-      <select
+<div className="flex flex-wrap items-center gap-2">     
+   <select
         value={category}
         onChange={handleCategoryChange}
         className="border border-gray-200 dark:border-gray-700 dark:bg-[#211F2D] dark:text-paper rounded-lg px-3 py-2 text-sm"
