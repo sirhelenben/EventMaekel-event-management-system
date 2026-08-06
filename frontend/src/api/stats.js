@@ -8,3 +8,7 @@ export const getAIInsights = async () => {
   const { data } = await axiosClient.get('/stats/ai-insights');
   return data;
 };
+export const getPublicStats = async () => {
+  const { data } = await axiosClient.get('/stats/public');
+  return data;
+};
