@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -18,30 +18,33 @@ import CreateEvent from './pages/CreateEvent';
 import MyEvents from './pages/MyEvents';
 import MyEventBookings from './pages/MyEventBookings';
 import CheckIn from './pages/CheckIn';
-import { useLocation } from 'react-router-dom';
 import Footer from './components/Footer';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import ManageCustomers from './pages/admin/ManageCustomers';
 
 function App() {
-
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
-
 
   return (
     <>
       <Navbar />
-      <CreateEventBanner />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/events/:id" element={<EventDetails />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-<Route path="/reset-password/:token" element={<ResetPassword />} />
-       
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route
+          path="/create-event"
+          element={
+            <ProtectedRoute>
+              <CreateEvent />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/book/:id"
           element={

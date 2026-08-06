@@ -14,3 +14,12 @@ export const deleteCategory = async (id) => {
   const { data } = await axiosClient.delete(`/categories/${id}`);
   return data;
 };
+export const navItems = [
+  { to: '/admin', label: 'Dashboard', end: true },
+  { to: '/admin/events', label: 'Events' },
+  { to: '/admin/categories', label: 'Categories' },
+  { to: '/admin/customers', label: 'Customers' },
+  { to: '/admin/payments', label: 'Payments' },
+  { to: '/admin/analytics', label: 'AI analytics' },
+  { to: '/create-event', label: '+ Create event' },
+];
