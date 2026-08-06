@@ -14,7 +14,6 @@ import ManageEvents from './pages/admin/ManageEvents';
 import ManageCategories from './pages/admin/ManageCategories';
 import ManagePayments from './pages/admin/ManagePayments';
 import AIAnalytics from './pages/admin/AIAnalytics';
-import CreateEventBanner from './components/CreateEventBanner';
 import CreateEvent from './pages/CreateEvent';
 import MyEvents from './pages/MyEvents';
 import MyEventBookings from './pages/MyEventBookings';
@@ -42,14 +41,7 @@ function App() {
         <Route path="/events/:id" element={<EventDetails />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 <Route path="/reset-password/:token" element={<ResetPassword />} />
-        <Route
-          path="/create-event"
-          element={
-            <ProtectedRoute>
-              <CreateEvent />
-            </ProtectedRoute>
-          }
-        />
+       
         <Route
           path="/book/:id"
           element={

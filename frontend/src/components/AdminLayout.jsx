@@ -10,8 +10,8 @@ const navItems = [
   { to: '/admin/customers', label: 'Customers' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/analytics', label: 'AI analytics' },
+  { to: '/create-event', label: '+ Create event' },
 ];
-
 function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { i18n } = useTranslation();
