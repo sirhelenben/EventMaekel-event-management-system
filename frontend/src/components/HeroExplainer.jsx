@@ -1,9 +1,21 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { localizedCategoryName } from '../utils/localize';
 
-function HeroExplainer({ featuredEvent }) {
+function HeroExplainer({ eventsWithPhotos = [] }) {
   const { t, i18n } = useTranslation();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (eventsWithPhotos.length < 2) return; // nothing to rotate if 0 or 1
+    const interval = setInterval(() => {
+      setIndex((i) => (i + 1) % eventsWithPhotos.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [eventsWithPhotos.length]);
+
+  const current = eventsWithPhotos[index];
 
   return (
     <div className="flex flex-col sm:flex-row items-stretch gap-6 mb-8">
@@ -31,32 +43,40 @@ function HeroExplainer({ featuredEvent }) {
         </div>
       </div>
 
-      {/* Right: showcased event photo */}
+      {/* Right: rotating event poster showcase */}
       <div className="flex-1 min-h-[220px] sm:min-h-0">
-        {featuredEvent ? (
+        {current ? (
           <Link
-            to={`/events/${featuredEvent._id}`}
-            className="relative block w-full h-full min-h-[220px] rounded-xl overflow-hidden group"
+            to={`/events/${current._id}`}
+            key={current._id}
+            className="relative block w-full h-full min-h-[220px] rounded-xl overflow-hidden group animate-fade-slide"
           >
-            {featuredEvent.bannerImage ? (
-              <img
-                src={featuredEvent.bannerImage}
-                alt={featuredEvent.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-violet-400 to-coral flex items-center justify-center">
-                <span className="text-5xl">🎟️</span>
-              </div>
-            )}
+            <img
+              src={current.bannerImage}
+              alt={current.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5">
               <span className="inline-block bg-white/15 backdrop-blur text-paper text-xs font-medium px-2.5 py-1 rounded-full mb-2">
-                {localizedCategoryName(featuredEvent.category, i18n.language) || 'General'}
+                {localizedCategoryName(current.category, i18n.language) || 'General'}
               </span>
-              <p className="text-paper font-display text-xl mb-0.5">{featuredEvent.name}</p>
-              <p className="text-gray-200 text-sm">{featuredEvent.venue}</p>
+              <p className="text-paper font-display text-xl mb-0.5">{current.name}</p>
+              <p className="text-gray-200 text-sm">{current.venue}</p>
             </div>
+
+            {eventsWithPhotos.length > 1 && (
+              <div className="absolute top-4 right-4 flex gap-1.5">
+                {eventsWithPhotos.map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </Link>
         ) : (
           <div className="w-full h-full min-h-[220px] rounded-xl bg-gradient-to-br from-violet-300 to-coral/60 flex items-center justify-center">
