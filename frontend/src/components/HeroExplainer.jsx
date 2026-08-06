@@ -8,7 +8,7 @@ function HeroExplainer({ eventsWithPhotos = [] }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (eventsWithPhotos.length < 2) return; // nothing to rotate if 0 or 1
+    if (eventsWithPhotos.length < 2) return;
     const interval = setInterval(() => {
       setIndex((i) => (i + 1) % eventsWithPhotos.length);
     }, 4000);
@@ -43,46 +43,48 @@ function HeroExplainer({ eventsWithPhotos = [] }) {
         </div>
       </div>
 
-      {/* Right: rotating event poster showcase */}
-      <div className="flex-1 min-h-[220px] sm:min-h-0">
-        {current ? (
-          <Link
-            to={`/events/${current._id}`}
-            key={current._id}
-            className="relative block w-full h-full min-h-[220px] rounded-xl overflow-hidden group animate-fade-slide"
-          >
-            <img
-              src={current.bannerImage}
-              alt={current.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-5">
-              <span className="inline-block bg-white/15 backdrop-blur text-paper text-xs font-medium px-2.5 py-1 rounded-full mb-2">
-                {localizedCategoryName(current.category, i18n.language) || 'General'}
-              </span>
-              <p className="text-paper font-display text-xl mb-0.5">{current.name}</p>
-              <p className="text-gray-200 text-sm">{current.venue}</p>
-            </div>
-
-            {eventsWithPhotos.length > 1 && (
-              <div className="absolute top-4 right-4 flex gap-1.5">
-                {eventsWithPhotos.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`h-1.5 rounded-full transition-all ${
-                      i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
-                    }`}
-                  />
-                ))}
+      {/* Right: fixed-size frame — every photo, whatever its real dimensions, is cropped to fill this exact box */}
+      <div className="flex-1 sm:max-w-md">
+        <div className="h-[220px] sm:h-[300px] rounded-xl overflow-hidden relative">
+          {current ? (
+            <Link
+              to={`/events/${current._id}`}
+              key={current._id}
+              className="relative block w-full h-full group animate-fade-slide"
+            >
+              <img
+                src={current.bannerImage}
+                alt={current.name}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5">
+                <span className="inline-block bg-white/15 backdrop-blur text-paper text-xs font-medium px-2.5 py-1 rounded-full mb-2">
+                  {localizedCategoryName(current.category, i18n.language) || 'General'}
+                </span>
+                <p className="text-paper font-display text-xl mb-0.5">{current.name}</p>
+                <p className="text-gray-200 text-sm">{current.venue}</p>
               </div>
-            )}
-          </Link>
-        ) : (
-          <div className="w-full h-full min-h-[220px] rounded-xl bg-gradient-to-br from-violet-300 to-coral/60 flex items-center justify-center">
-            <span className="text-5xl">🎟️</span>
-          </div>
-        )}
+
+              {eventsWithPhotos.length > 1 && (
+                <div className="absolute top-4 right-4 flex gap-1.5">
+                  {eventsWithPhotos.map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-1.5 rounded-full transition-all ${
+                        i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </Link>
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-violet-300 to-coral/60 flex items-center justify-center">
+              <span className="text-5xl">🎟️</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
