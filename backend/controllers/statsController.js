@@ -27,4 +27,15 @@ const totalRevenue = revenueResult[0]?.total || 0;
   }
 };
 
-module.exports = { getDashboardStats };
+// @route GET /api/stats/public   (public — just enough for a homepage teaser)
+const getPublicStats = async (req, res) => {
+  try {
+    const totalEvents = await Event.countDocuments({ approvalStatus: 'Approved' });
+    const totalCategories = await Category.countDocuments();
+    res.json({ totalEvents, totalCategories });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+module.exports = { getDashboardStats, getPublicStats };
