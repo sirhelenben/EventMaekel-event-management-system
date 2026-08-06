@@ -10,7 +10,6 @@ const navItems = [
   { to: '/admin/customers', label: 'Customers' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/analytics', label: 'AI analytics' },
-  
 ];
 
 function AdminLayout() {
@@ -18,8 +17,7 @@ function AdminLayout() {
   const { i18n } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-paper">
-      {/* Top bar — only visible on mobile/tablet, holds the hamburger toggle */}
+    <div className="bg-paper dark:bg-ink">
       <div className="md:hidden flex items-center gap-3 bg-[#2B2A38] px-4 py-3">
         <button
           onClick={() => setSidebarOpen(true)}
@@ -31,8 +29,7 @@ function AdminLayout() {
         <span className="text-gray-300 text-sm font-medium">Admin Menu</span>
       </div>
 
-      <div className="flex">
-        {/* Backdrop — clicking outside the open drawer closes it */}
+      <div className="flex min-h-screen">
         {sidebarOpen && (
           <div
             onClick={() => setSidebarOpen(false)}
@@ -86,7 +83,7 @@ function AdminLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 p-4 sm:p-8 min-w-0">
+        <main className="flex-1 p-4 sm:p-8 min-w-0 bg-paper dark:bg-ink">
           <Outlet />
         </main>
       </div>
