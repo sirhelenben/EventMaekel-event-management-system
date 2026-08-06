@@ -24,18 +24,26 @@ function HeroExplainer() {
     getPublicStats().then(setStats).catch(() => {});
   }, []);
 
+  // A little decorative "barcode" — just bars of varying width, purely visual,
+  // reinforcing the real-ticket feel along the stub's outer edge.
+  const barcodeBars = [3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2];
+
   return (
-    <div className="w-full bg-ink dark:bg-[#0D0C14] rounded-xl mb-6 overflow-hidden">
+    <div className="w-full bg-ink dark:bg-[#0D0C14] rounded-xl mb-6 overflow-hidden relative">
       <div className="flex flex-col sm:flex-row">
-        {/* Left: text + CTA */}
-        <div className="flex-1 p-6">
-          <div key={slide} className="animate-fade-slide">
+        {/* Main ticket body */}
+        <div className="flex-1 p-6 relative">
+          <span className="absolute top-4 right-4 text-gray-500 text-[10px] font-mono tracking-widest hidden sm:block">
+            EVT · ADMIT ONE
+          </span>
+
+          <div key={slide} className="animate-fade-slide max-w-xs">
             <p className="text-3xl mb-2">{slides[slide].icon}</p>
             <p className="text-paper font-display text-lg mb-1.5">{slides[slide].title}</p>
-            <p className="text-gray-400 text-sm leading-relaxed max-w-xs">{slides[slide].body}</p>
+            <p className="text-gray-400 text-sm leading-relaxed">{slides[slide].body}</p>
           </div>
 
-          <div className="flex gap-1.5 mt-4 mb-5">
+          <div className="flex gap-1.5 mt-4">
             {slides.map((_, i) => (
               <span
                 key={i}
@@ -45,32 +53,35 @@ function HeroExplainer() {
               />
             ))}
           </div>
+        </div>
 
+        {/* Perforation divider — the "tear line" between ticket body and stub */}
+        <div className="relative hidden sm:block w-0 border-l-2 border-dashed border-white/20 my-4">
+          <div className="w-5 h-5 rounded-full bg-paper dark:bg-ink absolute -top-2.5 -left-[11px]"></div>
+          <div className="w-5 h-5 rounded-full bg-paper dark:bg-ink absolute -bottom-2.5 -left-[11px]"></div>
+        </div>
+        <div className="border-t-2 border-dashed border-white/20 sm:hidden mx-6"></div>
+
+        {/* Torn-off stub — holds the CTA, tilted slightly like a real detached ticket stub */}
+        <div className="flex flex-col items-center justify-center gap-3 p-6 sm:w-52 shrink-0">
+          <div className="flex gap-[3px] items-end h-6">
+            {barcodeBars.map((w, i) => (
+              <span key={i} className="bg-white/25" style={{ width: `${w}px`, height: '100%' }} />
+            ))}
+          </div>
           <Link
             to="/create-event"
-            className="inline-block bg-coral text-[#4A1B0C] font-medium text-base px-6 py-3 rounded-lg"
+            className="w-full text-center bg-coral text-[#4A1B0C] font-medium text-base py-3 rounded-lg hover:scale-[1.02] transition-transform"
           >
             {t('myEvents.newEvent')}
           </Link>
-        </div>
-
-        {/* Right: illustration */}
-        <div className="relative flex-1 min-h-[160px] hidden sm:block overflow-hidden">
-          <svg viewBox="0 0 300 200" className="w-full h-full">
-            <circle cx="60" cy="50" r="26" fill="#FF5A4E" opacity="0.9" className="animate-float" />
-            <circle cx="150" cy="110" r="18" fill="#E8B84B" opacity="0.85" />
-            <circle cx="230" cy="60" r="34" fill="#6C4FD1" opacity="0.8" />
-            <rect x="90" y="130" width="56" height="34" rx="6" fill="#FF9E93" opacity="0.9"
-              transform="rotate(-8 118 147)" />
-            <circle cx="250" cy="150" r="14" fill="#FAC775" opacity="0.9" />
-            <circle cx="30" cy="140" r="10" fill="#AFA9EC" opacity="0.85" />
-          </svg>
+          <span className="text-gray-500 text-[10px] font-mono">NO. {new Date().getFullYear()}-EVT</span>
         </div>
       </div>
 
-      {/* Bottom: live stats strip */}
+      {/* Footer stats strip — perforated off from the ticket body too */}
       {stats && (
-        <div className="flex divide-x divide-white/10 border-t border-white/10">
+        <div className="flex divide-x divide-white/10 border-t-2 border-dashed border-white/10">
           <div className="flex-1 px-6 py-3 text-center">
             <p className="text-paper font-display text-xl">{stats.totalEvents}+</p>
             <p className="text-gray-400 text-xs">{t('hero.eventsLive')}</p>
