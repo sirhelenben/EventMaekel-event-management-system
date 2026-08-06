@@ -1,20 +1,6 @@
  const Category = require('../models/Category');
 
-// @route POST /api/categories   (admin only)
-const createCategory = async (req, res) => {
-  try {
-    const { name, description } = req.body;
-    if (!name) return res.status(400).json({ message: 'Category name is required' });
 
-    const exists = await Category.findOne({ name });
-    if (exists) return res.status(400).json({ message: 'Category already exists' });
-
-    const category = await Category.create({ name, description });
-    res.status(201).json(category);
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
-  }
-};
 
 // @route GET /api/categories   (public — anyone browsing events needs this)
 const getCategories = async (req, res) => {
@@ -46,6 +32,20 @@ const deleteCategory = async (req, res) => {
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) return res.status(404).json({ message: 'Category not found' });
     res.json({ message: 'Category deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+const createCategory = async (req, res) => {
+  try {
+    const { name, nameAm, description } = req.body;
+    if (!name) return res.status(400).json({ message: 'Category name is required' });
+
+    const exists = await Category.findOne({ name });
+    if (exists) return res.status(400).json({ message: 'Category already exists' });
+
+    const category = await Category.create({ name, nameAm, description });
+    res.status(201).json(category);
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
