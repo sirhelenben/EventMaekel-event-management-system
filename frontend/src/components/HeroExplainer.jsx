@@ -1,97 +1,69 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getPublicStats } from '../api/stats';
+import { localizedCategoryName } from '../utils/localize';
 
-function HeroExplainer() {
-  const { t } = useTranslation();
-  const [slide, setSlide] = useState(0);
-  const [stats, setStats] = useState(null);
-
-  const slides = [
-    { icon: '🎟️', title: t('hero.slide1Title'), body: t('hero.slide1Body') },
-    { icon: '📣', title: t('hero.slide2Title'), body: t('hero.slide2Body') },
-  ];
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSlide((s) => (s + 1) % slides.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [slides.length]);
-
-  useEffect(() => {
-    getPublicStats().then(setStats).catch(() => {});
-  }, []);
-
-  // A little decorative "barcode" — just bars of varying width, purely visual,
-  // reinforcing the real-ticket feel along the stub's outer edge.
-  const barcodeBars = [3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2];
+function HeroExplainer({ featuredEvent }) {
+  const { t, i18n } = useTranslation();
 
   return (
-    <div className="w-full bg-ink dark:bg-[#0D0C14] rounded-xl mb-6 overflow-hidden relative">
-      <div className="flex flex-col sm:flex-row">
-        {/* Main ticket body */}
-        <div className="flex-1 p-6 relative">
-          <span className="absolute top-4 right-4 text-gray-500 text-[10px] font-mono tracking-widest hidden sm:block">
-            EVT · ADMIT ONE
-          </span>
-
-          <div key={slide} className="animate-fade-slide max-w-xs">
-            <p className="text-3xl mb-2">{slides[slide].icon}</p>
-            <p className="text-paper font-display text-lg mb-1.5">{slides[slide].title}</p>
-            <p className="text-gray-400 text-sm leading-relaxed">{slides[slide].body}</p>
-          </div>
-
-          <div className="flex gap-1.5 mt-4">
-            {slides.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === slide ? 'w-5 bg-coral' : 'w-1.5 bg-white/20'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Perforation divider — the "tear line" between ticket body and stub */}
-        <div className="relative hidden sm:block w-0 border-l-2 border-dashed border-white/20 my-4">
-          <div className="w-5 h-5 rounded-full bg-paper dark:bg-ink absolute -top-2.5 -left-[11px]"></div>
-          <div className="w-5 h-5 rounded-full bg-paper dark:bg-ink absolute -bottom-2.5 -left-[11px]"></div>
-        </div>
-        <div className="border-t-2 border-dashed border-white/20 sm:hidden mx-6"></div>
-
-        {/* Torn-off stub — holds the CTA, tilted slightly like a real detached ticket stub */}
-        <div className="flex flex-col items-center justify-center gap-3 p-6 sm:w-52 shrink-0">
-          <div className="flex gap-[3px] items-end h-6">
-            {barcodeBars.map((w, i) => (
-              <span key={i} className="bg-white/25" style={{ width: `${w}px`, height: '100%' }} />
-            ))}
-          </div>
+    <div className="flex flex-col sm:flex-row items-stretch gap-6 mb-8">
+      {/* Left: headline, subtext, CTAs */}
+      <div className="flex-1 flex flex-col justify-center py-4">
+        <h1 className="font-display text-3xl sm:text-4xl text-ink dark:text-paper mb-3 leading-tight">
+          {t('home.heroLine1')}<br />{t('home.heroLine2')}
+        </h1>
+        <p className="text-ink-70 dark:text-gray-400 text-base mb-6 max-w-sm">
+          {t('hero.subtitle')}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="#events"
+            className="bg-coral text-[#4A1B0C] font-medium text-base px-6 py-3 rounded-lg hover:scale-[1.02] transition-transform"
+          >
+            {t('hero.browseCta')}
+          </a>
           <Link
             to="/create-event"
-            className="w-full text-center bg-coral text-[#4A1B0C] font-medium text-base py-3 rounded-lg hover:scale-[1.02] transition-transform"
+            className="bg-violet/10 text-violet font-medium text-base px-6 py-3 rounded-lg"
           >
             {t('myEvents.newEvent')}
           </Link>
-          <span className="text-gray-500 text-[10px] font-mono">NO. {new Date().getFullYear()}-EVT</span>
         </div>
       </div>
 
-      {/* Footer stats strip — perforated off from the ticket body too */}
-      {stats && (
-        <div className="flex divide-x divide-white/10 border-t-2 border-dashed border-white/10">
-          <div className="flex-1 px-6 py-3 text-center">
-            <p className="text-paper font-display text-xl">{stats.totalEvents}+</p>
-            <p className="text-gray-400 text-xs">{t('hero.eventsLive')}</p>
+      {/* Right: showcased event photo */}
+      <div className="flex-1 min-h-[220px] sm:min-h-0">
+        {featuredEvent ? (
+          <Link
+            to={`/events/${featuredEvent._id}`}
+            className="relative block w-full h-full min-h-[220px] rounded-xl overflow-hidden group"
+          >
+            {featuredEvent.bannerImage ? (
+              <img
+                src={featuredEvent.bannerImage}
+                alt={featuredEvent.name}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-violet-400 to-coral flex items-center justify-center">
+                <span className="text-5xl">🎟️</span>
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-5">
+              <span className="inline-block bg-white/15 backdrop-blur text-paper text-xs font-medium px-2.5 py-1 rounded-full mb-2">
+                {localizedCategoryName(featuredEvent.category, i18n.language) || 'General'}
+              </span>
+              <p className="text-paper font-display text-xl mb-0.5">{featuredEvent.name}</p>
+              <p className="text-gray-200 text-sm">{featuredEvent.venue}</p>
+            </div>
+          </Link>
+        ) : (
+          <div className="w-full h-full min-h-[220px] rounded-xl bg-gradient-to-br from-violet-300 to-coral/60 flex items-center justify-center">
+            <span className="text-5xl">🎟️</span>
           </div>
-          <div className="flex-1 px-6 py-3 text-center">
-            <p className="text-paper font-display text-xl">{stats.totalCategories}</p>
-            <p className="text-gray-400 text-xs">{t('hero.categories')}</p>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

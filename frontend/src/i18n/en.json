@@ -211,7 +211,9 @@
   "slide2Title": "Host your own",
   "slide2Body": "Anyone can create and list an event — free to publish.",
   "eventsLive": "Events live",
-"categories": "Categories"
+"categories": "Categories",
+"subtitle": "Concerts, conferences, and community gatherings — browse what's happening or list your own.",
+"browseCta": "Browse events"
 },
 "status": {
   "Pending": "Pending",

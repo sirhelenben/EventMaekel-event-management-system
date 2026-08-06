@@ -54,8 +54,10 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-paper dark:bg-ink px-4 sm:px-6 py-6 sm:py-10">
-      <HeroExplainer />
-
+<HeroExplainer featuredEvent={allEvents.find((e) => e.bannerImage) || allEvents[0]} />
+  <div id="events" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+    
+  </div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-paper mb-1">{t('home.heroLine1')}</h1>
