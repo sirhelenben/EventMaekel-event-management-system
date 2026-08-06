@@ -1,9 +1,13 @@
+import { useTranslation } from 'react-i18next';
+import { localizedCategoryName } from '../utils/localize';
+
 const categoryPlaceholders = {
   Music: 'from-orange-300 to-red-300',
   default: 'from-violet-300 to-indigo-300',
 };
 
 function EventCard({ event }) {
+  const { i18n } = useTranslation();
   const gradient = categoryPlaceholders[event.category?.name] || categoryPlaceholders.default;
 
   return (
@@ -16,7 +20,7 @@ function EventCard({ event }) {
 
       <div className="flex-1 p-4 min-w-0">
         <span className="inline-block bg-violet/10 text-violet text-xs font-medium px-2.5 py-1 rounded-full">
-          {event.category?.name || 'General'}
+          {localizedCategoryName(event.category, i18n.language) || 'General'}
         </span>
         <p className="font-medium text-ink dark:text-paper text-base mt-2.5 truncate">{event.name}</p>
         <p className="text-ink-70 dark:text-gray-400 text-sm mt-1">{event.venue}</p>

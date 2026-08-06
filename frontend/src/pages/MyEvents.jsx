@@ -72,8 +72,8 @@ function MyEvents() {
                     </p>
                   </div>
                   <span className={`text-sm font-medium whitespace-nowrap ${approvalColor[event.approvalStatus]}`}>
-                    {event.approvalStatus}
-                  </span>
+  {t(`status.${event.approvalStatus}`)}
+</span>
                 </div>
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50 dark:border-gray-700">

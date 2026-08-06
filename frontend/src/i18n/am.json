@@ -210,5 +210,9 @@
   "slide2Body": "ማንኛውም ሰው ዝግጅት መፍጠር እና ማስተዋወቅ ይችላል — ነፃ ነው።",
   "eventsLive": "ቀጥታ ዝግጅቶች",
 "categories": "ምድቦች"
+},"status": {
+  "Pending": "በመጠባበቅ ላይ",
+  "Approved": "ጸድቋል",
+  "Rejected": "ውድቅ ተደርጓል"
 }
 }

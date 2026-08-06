@@ -6,6 +6,7 @@ function ManageCategories() {
   const { t } = useTranslation();
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState('');
+  const [nameAm, setNameAm] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -27,8 +28,9 @@ function ManageCategories() {
     e.preventDefault();
     setError('');
     try {
-      await createCategory({ name, description });
+      await createCategory({ name, nameAm, description });
       setName('');
+      setNameAm('');
       setDescription('');
       loadCategories();
     } catch (err) {
@@ -52,12 +54,16 @@ function ManageCategories() {
     <div>
       <h1 className="font-display text-2xl text-ink dark:text-paper mb-6">{t('admin.manageCategories')}</h1>
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-[#211F2D] rounded-xl p-5 mb-6 flex flex-col sm:flex-row gap-3 sm:items-end">
-        <div className="flex-1">
-          <label className="text-ink-70 dark:text-gray-400 text-sm mb-1 block">{t('admin.categoryName')}</label>
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-[#211F2D] rounded-xl p-5 mb-6 flex flex-col sm:flex-row gap-3 sm:items-end flex-wrap">
+        <div className="flex-1 min-w-[140px]">
+          <label className="text-ink-70 dark:text-gray-400 text-sm mb-1 block">{t('admin.categoryName')} (EN)</label>
           <input value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-gray-200 dark:border-gray-700 dark:bg-[#16141F] dark:text-paper rounded-lg px-4 py-3 text-base" required />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 min-w-[140px]">
+          <label className="text-ink-70 dark:text-gray-400 text-sm mb-1 block">{t('admin.categoryName')} (አማርኛ)</label>
+          <input value={nameAm} onChange={(e) => setNameAm(e.target.value)} className="w-full border border-gray-200 dark:border-gray-700 dark:bg-[#16141F] dark:text-paper rounded-lg px-4 py-3 text-base" />
+        </div>
+        <div className="flex-1 min-w-[140px]">
           <label className="text-ink-70 dark:text-gray-400 text-sm mb-1 block">{t('admin.categoryDescription')}</label>
           <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-gray-200 dark:border-gray-700 dark:bg-[#16141F] dark:text-paper rounded-lg px-4 py-3 text-base" />
         </div>
@@ -72,7 +78,9 @@ function ManageCategories() {
         {categories.map((cat) => (
           <div key={cat._id} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 dark:border-gray-800">
             <div>
-              <span className="text-ink dark:text-paper text-base font-medium">{cat.name}</span>
+              <span className="text-ink dark:text-paper text-base font-medium">
+                {cat.name}{cat.nameAm ? ` / ${cat.nameAm}` : ''}
+              </span>
               <span className="text-ink-70 dark:text-gray-400 text-sm ml-2">{cat.description}</span>
             </div>
             <button onClick={() => handleDelete(cat._id)} className="text-red-500 text-sm font-medium">

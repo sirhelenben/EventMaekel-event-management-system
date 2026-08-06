@@ -3,9 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getEventById } from '../api/events';
 import { useAuth } from '../context/AuthContext';
+import { localizedCategoryName } from '../utils/localize';
 
 function EventDetails() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -52,7 +53,7 @@ function EventDetails() {
       <div className="flex flex-col sm:flex-row gap-6 p-4 sm:p-6 max-w-4xl mx-auto">
         <div className="flex-[2]">
           <span className="inline-block bg-violet/10 text-violet text-sm font-medium px-3 py-1 rounded-full">
-            {event.category?.name || 'General'}
+            {localizedCategoryName(event.category, i18n.language) || 'General'}
           </span>
           <h1 className="font-display text-3xl text-ink dark:text-paper mt-3">{event.name}</h1>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-ink-70 dark:text-gray-400 text-base mt-3 mb-4">

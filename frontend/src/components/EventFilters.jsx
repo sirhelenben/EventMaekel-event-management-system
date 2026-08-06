@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getCategories } from '../api/categories';
+import { localizedCategoryName } from '../utils/localize';
 
 function EventFilters({ onFilter }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [categories, setCategories] = useState([]);
   const [category, setCategory] = useState('');
   const [dateRange, setDateRange] = useState('');
@@ -13,8 +14,6 @@ function EventFilters({ onFilter }) {
     getCategories().then(setCategories).catch(() => {});
   }, []);
 
-  // Convert a simple human choice into real dateFrom/dateTo values —
-  // same date-range logic our AI search already does, just triggered by a dropdown here.
   const resolveDateRange = (choice) => {
     const today = new Date();
     const toISO = (d) => d.toISOString().slice(0, 10);
@@ -72,15 +71,15 @@ function EventFilters({ onFilter }) {
   const hasActiveFilters = category || dateRange || location;
 
   return (
-<div className="flex flex-wrap items-center gap-2">     
-   <select
+    <div className="flex flex-wrap items-center gap-2">
+      <select
         value={category}
         onChange={handleCategoryChange}
         className="border border-gray-200 dark:border-gray-700 dark:bg-[#211F2D] dark:text-paper rounded-lg px-3 py-2 text-sm"
       >
         <option value="">{t('filters.allCategories')}</option>
         {categories.map((cat) => (
-          <option key={cat._id} value={cat._id}>{cat.name}</option>
+          <option key={cat._id} value={cat._id}>{localizedCategoryName(cat, i18n.language)}</option>
         ))}
       </select>
 

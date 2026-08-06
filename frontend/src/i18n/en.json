@@ -212,5 +212,10 @@
   "slide2Body": "Anyone can create and list an event — free to publish.",
   "eventsLive": "Events live",
 "categories": "Categories"
+},
+"status": {
+  "Pending": "Pending",
+  "Approved": "Approved",
+  "Rejected": "Rejected"
 }
 }
