@@ -18,7 +18,7 @@ function HeroExplainer({ eventsWithPhotos = [] }) {
   const current = eventsWithPhotos[index];
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex flex-col sm:flex-row items-center gap-6 mb-8 py-8 sm:py-0">
+    <div className="min-h-[calc(100vh-64px)] flex flex-col sm:flex-row items-center gap-6  py-8 sm:py-0">
       {/* Left: headline, subtext, CTAs */}
       <div className="w-full sm:flex-1 flex flex-col justify-center">
         <h1 className="font-display text-3xl sm:text-4xl text-ink dark:text-paper mb-3 leading-tight">
